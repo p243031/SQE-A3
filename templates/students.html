@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-label">WORKSPACE</div>
+    <a class="side-link active" href="#overview"><span class="side-icon">⌂</span> Overview</a>
+    <div class="sidebar-label side-label-spaced">STUDENT RECORDS</div>
+    <a class="side-link" href="#add-student"><span class="side-icon">＋</span> Add student</a>
+    <a class="side-link" href="#records"><span class="side-icon">▤</span> View / search</a>
+    <a class="side-link" href="#records"><span class="side-icon">✎</span> Update records</a>
+    <a class="side-link" href="#records"><span class="side-icon">⌫</span> Delete records</a>
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <div class="help-bubble">✦</div>
+        <strong>Keep things organized</strong>
+        <p>Manage student information in one simple place.</p>
+      </div>
+      <a class="side-link side-logout" href="{{ url_for('logout') }}">↗ &nbsp; Sign out</a>
+    </div>
+  </aside>
+
+  <main class="dashboard">
+    <section class="welcome-row" id="overview">
+      <div>
+        <div class="eyebrow">CAMPUS ADMINISTRATION</div>
+        <h1>Student overview<span class="heading-dot">.</span></h1>
+        <p class="page-subtitle">Manage your student records, all in one place.</p>
+      </div>
+      <a class="primary-button welcome-add" href="#add-student">＋ Add new student</a>
+    </section>
+
+    <section class="stats-grid" aria-label="Student statistics">
+      <article class="stat-card stat-blue">
+        <div class="stat-top"><span>Total students</span><span class="stat-icon">♧</span></div>
+        <div class="stat-number">{{ students|length }}</div>
+        <div class="stat-foot">Records currently shown</div>
+      </article>
+      <article class="stat-card stat-purple">
+        <div class="stat-top"><span>Record management</span><span class="stat-icon">▤</span></div>
+        <div class="stat-number">CRUD</div>
+        <div class="stat-foot">Create · Read · Update · Delete</div>
+      </article>
+      <article class="stat-card stat-green">
+        <div class="stat-top"><span>Quick search</span><span class="stat-icon">⌕</span></div>
+        <div class="stat-number">Fast</div>
+        <div class="stat-foot">Find by name or registration no.</div>
+      </article>
+    </section>
+
+    <section class="content-card add-card" id="add-student">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">CREATE</div>
+          <h2>Add a student</h2>
+          <p>Enter the details below to create a new student record.</p>
+        </div>
+        <span class="section-symbol create-symbol">＋</span>
+      </div>
+      <form method="post" action="/students/add" class="student-form" id="add-form">
+        <label>Registration number<input name="reg_no" placeholder="e.g. 2026-CS-001" required></label>
+        <label>Full name<input name="name" placeholder="e.g. Ayesha Khan" required></label>
+        <label>Email address<input name="email" type="email" placeholder="name@example.com" required></label>
+        <label>Department<input name="department" placeholder="e.g. Computer Science" required></label>
+        <div class="form-actions"><button type="submit" class="primary-button" id="add-button">Save student <span>→</span></button></div>
+      </form>
+    </section>
+
+    <section class="content-card records-card" id="records">
+      <div class="records-heading">
+        <div>
+          <div class="eyebrow">DIRECTORY</div>
+          <h2>Student records</h2>
+          <p>View, search, edit or remove student information.</p>
+        </div>
+        <span class="record-count">{{ students|length }} shown</span>
+      </div>
+      <form method="get" action="/students" class="search-form">
+        <span class="search-icon">⌕</span>
+        <input name="q" id="search" value="{{ q }}" placeholder="Search by student name or registration number">
+        <button type="submit" id="search-button" class="search-button">Search</button>
+        {% if q %}<a class="clear-search" href="/students">Clear</a>{% endif %}
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>STUDENT</th><th>REGISTRATION NO.</th><th>EMAIL</th><th>DEPARTMENT</th><th class="actions-heading">ACTIONS</th></tr></thead>
+          <tbody>
+          {% for s in students %}
+            <tr>
+              <td><div class="student-cell"><span class="student-avatar">{{ s.name[:1]|upper }}</span><strong>{{ s.name }}</strong></div></td>
+              <td><span class="reg-pill">{{ s.reg_no }}</span></td>
+              <td class="email-cell">{{ s.email }}</td>
+              <td>{{ s.department }}</td>
+              <td class="actions-cell">
+                <details class="edit-menu">
+                  <summary title="Edit student">✎</summary>
+                  <form method="post" action="/students/{{ s.id }}/update" class="edit-form">
+                    <strong>Edit student details</strong>
+                    <label>Registration number<input name="reg_no" value="{{ s.reg_no }}" required></label>
+                    <label>Full name<input name="name" value="{{ s.name }}" required></label>
+                    <label>Email<input name="email" type="email" value="{{ s.email }}" required></label>
+                    <label>Department<input name="department" value="{{ s.department }}" required></label>
+                    <button type="submit" class="primary-button">Save changes</button>
+                  </form>
+                </details>
+                <form method="post" action="/students/{{ s.id }}/delete" onsubmit="return confirm('Are you sure you want to delete this student?')">
+                  <button class="icon-button delete-button" type="submit" title="Delete student" aria-label="Delete {{ s.name }}">⌫</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="empty-state"><span class="empty-icon">▤</span><strong>No student records found</strong><span>{% if q %}Try another search term.{% else %}Add your first student using the form above.{% endif %}</span></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">Showing {{ students|length }} student record(s)</div>
+    </section>
+    <footer class="dashboard-footer">Campus Records <span>·</span> Student management made simple</footer>
+  </main>
+</div>
+{% endblock %}
