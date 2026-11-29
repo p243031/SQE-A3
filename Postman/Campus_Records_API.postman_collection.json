@@ -1,0 +1,435 @@
+{
+  "info": {
+    "name": "Campus Records API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "SE3002 SQE Assignment 3 - Task 5. Run against http://127.0.0.1:5000 with a fresh app."
+  },
+  "item": [
+    {
+      "name": "1. POST Create student (positive)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('regNo','PM-'+Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201',()=>pm.response.to.have.status(201));",
+              "const j=pm.response.json();",
+              "pm.test('Message is Student created',()=>pm.expect(j.message).to.eql('Student created'));",
+              "pm.test('Response has numeric id',()=>pm.expect(j.id).to.be.a('number'));",
+              "pm.collectionVariables.set('studentId',j.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reg_no\": \"{{regNo}}\",\n  \"name\": \"Ali Khan\",\n  \"email\": \"ali@example.com\",\n  \"department\": \"Computer Science\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2. GET All students (positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200',()=>pm.response.to.have.status(200));",
+              "const a=pm.response.json();",
+              "pm.test('Body is an array',()=>pm.expect(a).to.be.an('array'));",
+              "pm.test('Created student is in list',()=>pm.expect(a.some(s=>s.id==pm.collectionVariables.get('studentId'))).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET Student by id (positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200',()=>pm.response.to.have.status(200));",
+              "const s=pm.response.json();",
+              "pm.test('Fields match created data',()=>{pm.expect(s.reg_no).to.eql(pm.collectionVariables.get('regNo'));pm.expect(s.name).to.eql('Ali Khan');pm.expect(s.email).to.eql('ali@example.com');pm.expect(s.department).to.eql('Computer Science');});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students",
+            "{{studentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. PUT Update student (positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Message is Student updated',()=>pm.expect(pm.response.json().message).to.eql('Student updated'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students",
+            "{{studentId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reg_no\": \"{{regNo}}\",\n  \"name\": \"Ali Khan Updated\",\n  \"email\": \"ali.updated@example.com\",\n  \"department\": \"Software Engineering\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. GET Verify update persisted",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200',()=>pm.response.to.have.status(200));",
+              "const s=pm.response.json();",
+              "pm.test('Name updated',()=>pm.expect(s.name).to.eql('Ali Khan Updated'));",
+              "pm.test('Department updated',()=>pm.expect(s.department).to.eql('Software Engineering'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students",
+            "{{studentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. POST Duplicate reg_no (negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 409',()=>pm.response.to.have.status(409));",
+              "pm.test('Error message correct',()=>pm.expect(pm.response.json().error).to.eql('Registration number already exists'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reg_no\": \"{{regNo}}\",\n  \"name\": \"Ali Khan\",\n  \"email\": \"ali@example.com\",\n  \"department\": \"Computer Science\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. POST Missing fields (negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400',()=>pm.response.to.have.status(400));",
+              "pm.test('Error message correct',()=>pm.expect(pm.response.json().error).to.eql('All fields are required'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reg_no\": \"PM-INCOMPLETE\",\n  \"name\": \"No Email\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. GET Non-existent student (negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404',()=>pm.response.to.have.status(404));",
+              "pm.test('Error message correct',()=>pm.expect(pm.response.json().error).to.eql('Student not found'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. DELETE Student (positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Message is Student deleted',()=>pm.expect(pm.response.json().message).to.eql('Student deleted'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students",
+            "{{studentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. DELETE Already deleted (negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404',()=>pm.response.to.have.status(404));",
+              "pm.test('Error message correct',()=>pm.expect(pm.response.json().error).to.eql('Student not found'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students",
+            "{{studentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. POST Non-string name (defect probe - expects 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Expected by good API design: 400. Actual app behaviour: 500 (DEFECT)",
+              "pm.test('Status is 400 (invalid type rejected)',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reg_no\": \"PM-NUM\",\n  \"name\": 12345,\n  \"email\": \"n@example.com\",\n  \"department\": \"CS\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "regNo",
+      "value": "PM-0001"
+    }
+  ]
+}
