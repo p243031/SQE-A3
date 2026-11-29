@@ -1,0 +1,11 @@
+{
+  "name": "campus-records-selenium",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node student_flow.test.js"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.25.0"
+  }
+}
